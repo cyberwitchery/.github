@@ -1,0 +1,11 @@
+[package]
+name = "fixture"
+version = "0.1.0"
+edition = "2021"
+description = "the crate the shared rust workflows run on in this repo's ci"
+license = "MIT"
+publish = false
+include = ["/src"]
+
+[dependencies]
+itoa = "1"

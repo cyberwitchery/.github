@@ -1,0 +1,27 @@
+name: ci python
+
+# runs the shared sbom workflow on the python package in this repo. it is not a
+# job in ci.yml because both release sboms upload an artifact of the same name.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sbom-release:
+    name: sbom-release
+    uses: ./.github/workflows/sbom.yml
+    with:
+      mode: release
+      ecosystem: python
+      packages: python
