@@ -47,6 +47,10 @@ on:
         description: lowest line coverage that passes, in percent
         type: number
         required: true
+      unsafe-budget-args:
+        description: arguments for unsafe-budget check
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -214,6 +218,7 @@ jobs:
       - uses: cyberwitchery/unsafe-budget@76075fa4d8d975ddbab7234feb00a9a751e07f29 # v0.6.1
         with:
           mode: check
+          args: ${{ inputs.unsafe-budget-args }}
 
   sbom:
     name: sbom
