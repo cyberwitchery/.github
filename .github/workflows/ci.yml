@@ -1,0 +1,32 @@
+name: ci
+
+# runs the shared rust workflows on the crate in this repo. attest.yml is not
+# covered: it needs write permissions, which dependabot's pull requests do not
+# get.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: rust
+    uses: ./.github/workflows/rust-ci.yml
+    with:
+      coverage-threshold: 80
+
+  sbom-release:
+    name: sbom-release
+    uses: ./.github/workflows/sbom.yml
+    with:
+      mode: release

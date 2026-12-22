@@ -281,11 +281,13 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir -p "$OUT/release"
+          # a pull request's ref name has a slash in it.
+          tag=${TAG//\//-}
           names=()
           for f in "$OUT"/sbom/*.cdx.json; do
             name=$(basename "$f" .cdx.json)
             names+=("$name")
-            cp "$f" "$OUT/release/sbom-$TAG-$name.cdx.json"
+            cp "$f" "$OUT/release/sbom-$tag-$name.cdx.json"
           done
           if [ "$PACKAGE" = true ]; then
             echo "names=$(jq -cn '$ARGS.positional' --args "${names[@]}")" >> "$GITHUB_OUTPUT"

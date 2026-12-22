@@ -1,0 +1,10 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fixture-python"
+version = "0.1.0"
+description = "the package the shared python sbom job runs on in this repo's ci"
+license = "MIT"
+requires-python = ">=3.12"
