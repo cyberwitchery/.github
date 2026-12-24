@@ -9,7 +9,8 @@ name: sbom
 #
 # mode: release (tag pushes). packages each crate or python project, generates
 # its sbom, fails on components missing from the approved baseline, and
-# uploads everything as the `release-evidence` artifact. release workflows then
+# uploads everything as the `release-evidence` artifact. when the baseline
+# check fails it uploads only the sboms, as `sbom`. release workflows then
 # call attest.yml with the `names` output to attest each package:
 #
 #   packages/<name>/...                the attested .crate, or wheel and sdist
@@ -243,6 +244,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: check approved baseline
+        id: baseline
         run: |
           # warnings on pull requests, errors that stop the release on tags.
           level=warning
@@ -295,8 +297,10 @@ jobs:
             echo "names=[]" >> "$GITHUB_OUTPUT"
           fi
 
+      # a release that fails the baseline check uploads them too: they are what
+      # has to be reviewed and committed.
       - name: upload sbom
-        if: inputs.mode == 'report'
+        if: (success() && inputs.mode == 'report') || (failure() && steps.baseline.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
